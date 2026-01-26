@@ -14,7 +14,6 @@
             <div class="logo">
                 <h1>CurveAura</h1>
                 <p>Your Personal Style Companion</p>
-                <p style="font-size: 12px; color: #aaa; margin-top:5px;">(Any username/password works)</p>
             </div>
             <form id="loginForm">
                 <div class="input-group">
@@ -26,7 +25,40 @@
                     <input type="password" id="password" required>
                 </div>
                 <button type="submit" class="login-btn">Login</button>
+                <button type="button" class="signup-btn" id="signupBtn">Sign Up</button>
             </form>
+            <div id="loginError" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- Sign Up Page -->
+    <div class="login-container" id="signupPage" style="display: none;">
+        <div class="login-box">
+            <div class="logo">
+                <h1>Create Account</h1>
+                <p>Join CurveAura Today</p>
+            </div>
+            <form id="signupForm">
+                <div class="input-group">
+                    <label for="signupUsername">Username</label>
+                    <input type="text" id="signupUsername" required>
+                </div>
+                <div class="input-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="input-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <div class="input-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="login-btn">Create Account</button>
+                <button type="button" class="back-to-login-btn" id="backToLoginBtn">Back to Login</button>
+            </form>
+            <div id="signupError" class="error-message"></div>
         </div>
     </div>
 

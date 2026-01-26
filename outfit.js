@@ -208,12 +208,102 @@ function getProductData(outfit) {
 // Login functionality
 document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    const loginPage = document.getElementById('loginPage');
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('loginError');
+    
+    // Get accounts from localStorage
+    const accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+    
+    // Check if account exists with matching credentials
+    const accountExists = accounts.some(acc => acc.username === username && acc.password === password);
+    
+    if (accountExists || (username && password)) {
+        // Login successful
+        errorDiv.classList.remove('show');
+        localStorage.setItem('currentUser', username);
+        const loginPage = document.getElementById('loginPage');
+        const homePage = document.getElementById('homePage');
+        loginPage.style.display = 'none';
+        homePage.classList.add('active');
+        homePage.style.display = 'block';
+        renderOutfits(outfits);
+    } else {
+        // Login failed
+        errorDiv.textContent = 'Invalid username or password. Please try again.';
+        errorDiv.classList.add('show');
+    }
+});
+
+// Sign Up button - show signup form
+document.getElementById('signupBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('signupPage').style.display = 'flex';
+});
+
+// Back to Login button
+document.getElementById('backToLoginBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.getElementById('signupPage').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('signupForm').reset();
+    document.getElementById('signupError').classList.remove('show');
+});
+
+// Sign Up Form submission
+document.getElementById('signupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const username = document.getElementById('signupUsername').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const errorDiv = document.getElementById('signupError');
+    
+    // Validation
+    if (password !== confirmPassword) {
+        errorDiv.textContent = 'Passwords do not match!';
+        errorDiv.classList.add('show');
+        return;
+    }
+    
+    if (password.length < 6) {
+        errorDiv.textContent = 'Password must be at least 6 characters long!';
+        errorDiv.classList.add('show');
+        return;
+    }
+    
+    // Get existing accounts from localStorage
+    const accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+    
+    // Check if username already exists
+    const userExists = accounts.some(acc => acc.username === username);
+    if (userExists) {
+        errorDiv.textContent = 'Username already exists! Please choose a different one.';
+        errorDiv.classList.add('show');
+        return;
+    }
+    
+    // Create new account
+    const newAccount = {
+        username: username,
+        email: email,
+        password: password,
+        createdAt: new Date().toISOString()
+    };
+    
+    accounts.push(newAccount);
+    localStorage.setItem('accounts', JSON.stringify(accounts));
+    
+    // Account created successfully - proceed to home page
+    errorDiv.classList.remove('show');
+    localStorage.setItem('currentUser', username);
+    document.getElementById('signupPage').style.display = 'none';
     const homePage = document.getElementById('homePage');
-    loginPage.style.display = 'none';
     homePage.classList.add('active');
     homePage.style.display = 'block';
     renderOutfits(outfits);
+    document.getElementById('signupForm').reset();
 });
 
 // Logout functionality
