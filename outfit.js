@@ -208,36 +208,61 @@ function getProductData(outfit) {
 // Login functionality
 document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
     const errorDiv = document.getElementById('loginError');
+    
+    // Validation
+    if (!username || !password) {
+        errorDiv.textContent = 'Please enter both username and password';
+        errorDiv.classList.add('show');
+        return;
+    }
     
     // Get accounts from localStorage
     const accounts = JSON.parse(localStorage.getItem('accounts')) || [];
     
     // Check if account exists with matching credentials
-    const accountExists = accounts.some(acc => acc.username === username && acc.password === password);
+    let accountExists = accounts.some(acc => acc.username === username && acc.password === password);
+    
+    // If no accounts exist in localStorage, allow login with any credentials (demo mode)
+    if (accounts.length === 0) {
+        accountExists = true;
+        // Create a demo account
+        const demoAccount = {
+            username: username,
+            email: username + '@demo.com',
+            password: password,
+            createdAt: new Date().toISOString()
+        };
+        accounts.push(demoAccount);
+        localStorage.setItem('accounts', JSON.stringify(accounts));
+    }
     
     if (accountExists) {
         // Login successful
         errorDiv.classList.remove('show');
         localStorage.setItem('currentUser', username);
+        localStorage.setItem('userEmail', username + '@example.com');
         const loginPage = document.getElementById('loginPage');
         const homePage = document.getElementById('homePage');
         loginPage.style.display = 'none';
         homePage.classList.add('active');
         homePage.style.display = 'block';
+        document.getElementById('loginForm').reset();
         initializeUserProfile();
         renderOutfits(outfits);
+        console.log('Login successful for:', username);
     } else {
         // Login failed - redirect to signup
         const signupErrorDiv = document.getElementById('signupError');
-        signupErrorDiv.textContent = 'Account not found. Please create a new account.';
+        signupErrorDiv.textContent = 'Invalid username or password. Create a new account or try again.';
         signupErrorDiv.classList.add('show');
         
         document.getElementById('loginPage').style.display = 'none';
         document.getElementById('signupPage').style.display = 'flex';
         document.getElementById('loginForm').reset();
+        console.log('Login failed for:', username);
     }
 });
 
