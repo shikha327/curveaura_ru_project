@@ -218,7 +218,7 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
     // Check if account exists with matching credentials
     const accountExists = accounts.some(acc => acc.username === username && acc.password === password);
     
-    if (accountExists || (username && password)) {
+    if (accountExists) {
         // Login successful
         errorDiv.classList.remove('show');
         localStorage.setItem('currentUser', username);
@@ -227,11 +227,17 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
         loginPage.style.display = 'none';
         homePage.classList.add('active');
         homePage.style.display = 'block';
+        initializeUserProfile();
         renderOutfits(outfits);
     } else {
-        // Login failed
-        errorDiv.textContent = 'Invalid username or password. Please try again.';
-        errorDiv.classList.add('show');
+        // Login failed - redirect to signup
+        const signupErrorDiv = document.getElementById('signupError');
+        signupErrorDiv.textContent = 'Account not found. Please create a new account.';
+        signupErrorDiv.classList.add('show');
+        
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('signupPage').style.display = 'flex';
+        document.getElementById('loginForm').reset();
     }
 });
 
@@ -298,10 +304,12 @@ document.getElementById('signupForm').addEventListener('submit', function (e) {
     // Account created successfully - proceed to home page
     errorDiv.classList.remove('show');
     localStorage.setItem('currentUser', username);
+    localStorage.setItem('userEmail', email);
     document.getElementById('signupPage').style.display = 'none';
     const homePage = document.getElementById('homePage');
     homePage.classList.add('active');
     homePage.style.display = 'block';
+    initializeUserProfile();
     renderOutfits(outfits);
     document.getElementById('signupForm').reset();
 });
@@ -321,7 +329,347 @@ function logout() {
     detailPage.style.display = 'none';
     loginPage.style.display = 'flex';
     document.getElementById('loginForm').reset();
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('userAvatar');
 }
+
+// ==========================================
+// ACCOUNT AND PROFILE FUNCTIONALITY
+// ==========================================
+
+// Profile dropdown toggle
+document.getElementById('profileBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('active');
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function() {
+    const dropdown = document.getElementById('profileDropdown');
+    if (dropdown.classList.contains('active')) {
+        dropdown.classList.remove('active');
+    }
+});
+
+// Initialize user profile
+function initializeUserProfile() {
+    const username = localStorage.getItem('currentUser');
+    const avatar = localStorage.getItem('userAvatar') || 'https://via.placeholder.com/40?text=User';
+    
+    document.getElementById('userNameDisplay').textContent = username || 'User';
+    document.getElementById('userAvatar').src = avatar;
+    document.getElementById('settingsAvatar').src = avatar;
+    
+    const dropdownHeader = document.getElementById('dropdownHeader');
+    dropdownHeader.innerHTML = `<div style="color: #667eea; font-weight: 600; margin-bottom: 5px;">${username}</div><div style="font-size: 12px; color: #999;">Manage your account</div>`;
+}
+
+// Settings page
+document.getElementById('profileSettingsBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const username = localStorage.getItem('currentUser');
+    const email = localStorage.getItem('userEmail') || 'user@example.com';
+    
+    document.getElementById('settingsUsername').value = username;
+    document.getElementById('settingsEmail').value = email;
+    
+    hideAllPages();
+    document.getElementById('settingsPage').classList.add('active');
+    document.getElementById('settingsPage').style.display = 'block';
+});
+
+// Avatar change
+document.getElementById('changeAvatarBtn').addEventListener('click', function() {
+    document.getElementById('avatarInput').click();
+});
+
+document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const avatarUrl = event.target.result;
+            localStorage.setItem('userAvatar', avatarUrl);
+            document.getElementById('settingsAvatar').src = avatarUrl;
+            document.getElementById('userAvatar').src = avatarUrl;
+            alert('Avatar updated successfully!');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Wishlist page
+document.getElementById('wishlistBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllPages();
+    document.getElementById('wishlistPage').classList.add('active');
+    document.getElementById('wishlistPage').style.display = 'block';
+    loadWishlist();
+});
+
+function loadWishlist() {
+    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    const grid = document.getElementById('wishlistGrid');
+    const empty = document.getElementById('emptyWishlist');
+    
+    if (wishlist.length === 0) {
+        grid.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    
+    grid.innerHTML = wishlist.map(item => `
+        <div class="grid-item">
+            <img src="${item.image}" alt="${item.name}" class="grid-item-image">
+            <div class="grid-item-info">
+                <div class="grid-item-name">${item.name}</div>
+                <div class="grid-item-price">${item.price || 'View Details'}</div>
+                <button class="remove-btn" onclick="removeFromWishlist('${item.id}')">Remove</button>
+            </div>
+        </div>
+    `).join('');
+    empty.style.display = 'none';
+}
+
+function addToWishlist(outfit) {
+    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    if (!wishlist.some(item => item.id === outfit.id)) {
+        wishlist.push(outfit);
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        alert('Added to wishlist!');
+    }
+}
+
+function removeFromWishlist(id) {
+    let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    wishlist = wishlist.filter(item => item.id !== id);
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+    loadWishlist();
+}
+
+// Favorites page
+document.getElementById('favoritesBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllPages();
+    document.getElementById('favoritesPage').classList.add('active');
+    document.getElementById('favoritesPage').style.display = 'block';
+    loadFavorites();
+});
+
+function loadFavorites() {
+    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    const grid = document.getElementById('favoritesGrid');
+    const empty = document.getElementById('emptyFavorites');
+    
+    if (favorites.length === 0) {
+        grid.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    
+    grid.innerHTML = favorites.map(item => `
+        <div class="grid-item">
+            <img src="${item.image}" alt="${item.name}" class="grid-item-image">
+            <div class="grid-item-info">
+                <div class="grid-item-name">${item.name}</div>
+                <div class="grid-item-price">${item.price || 'View Details'}</div>
+                <button class="remove-btn" onclick="removeFromFavorites('${item.id}')">Remove</button>
+            </div>
+        </div>
+    `).join('');
+    empty.style.display = 'none';
+}
+
+function addToFavorites(outfit) {
+    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    if (!favorites.some(item => item.id === outfit.id)) {
+        favorites.push(outfit);
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+        alert('Added to favorites!');
+    }
+}
+
+function removeFromFavorites(id) {
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    favorites = favorites.filter(item => item.id !== id);
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+    loadFavorites();
+}
+
+// Recent Searches page
+document.getElementById('recentSearchBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllPages();
+    document.getElementById('recentSearchPage').classList.add('active');
+    document.getElementById('recentSearchPage').style.display = 'block';
+    loadRecentSearches();
+});
+
+function loadRecentSearches() {
+    const searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
+    const list = document.getElementById('recentList');
+    const empty = document.getElementById('emptyRecent');
+    
+    if (searches.length === 0) {
+        list.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    
+    list.innerHTML = searches.slice(0, 10).map((search, index) => `
+        <div class="recent-item">
+            <div>
+                <div class="recent-item-text">${search.query}</div>
+                <div class="recent-item-date">${new Date(search.date).toLocaleDateString()}</div>
+            </div>
+            <button class="remove-btn" onclick="removeRecentSearch(${index})" style="width: 80px; margin: 0;">Delete</button>
+        </div>
+    `).join('');
+    empty.style.display = 'none';
+}
+
+function addRecentSearch(query) {
+    const searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
+    searches.unshift({ query, date: new Date().toISOString() });
+    localStorage.setItem('recentSearches', JSON.stringify(searches));
+}
+
+function removeRecentSearch(index) {
+    let searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
+    searches.splice(index, 1);
+    localStorage.setItem('recentSearches', JSON.stringify(searches));
+    loadRecentSearches();
+}
+
+// Orders page
+document.getElementById('myOrdersBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllPages();
+    document.getElementById('ordersPage').classList.add('active');
+    document.getElementById('ordersPage').style.display = 'block';
+    loadOrders();
+});
+
+function loadOrders() {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const list = document.getElementById('ordersList');
+    const empty = document.getElementById('emptyOrders');
+    
+    if (orders.length === 0) {
+        list.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    
+    list.innerHTML = orders.map(order => `
+        <div class="order-item">
+            <div class="order-header">
+                <div>
+                    <div class="order-id">Order #${order.id}</div>
+                    <div class="order-date">${new Date(order.date).toLocaleDateString()}</div>
+                </div>
+                <div class="order-status">${order.status}</div>
+            </div>
+            <div>${order.itemName}</div>
+            <div style="margin-top: 10px; font-weight: 600; color: #667eea;">₹${order.price}</div>
+        </div>
+    `).join('');
+    empty.style.display = 'none';
+}
+
+function createOrder(outfit) {
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const order = {
+        id: orders.length + 1,
+        itemName: outfit.name,
+        price: outfit.price || '999',
+        status: 'confirmed',
+        date: new Date().toISOString()
+    };
+    orders.push(order);
+    localStorage.setItem('orders', JSON.stringify(orders));
+    alert('Order placed successfully!');
+}
+
+// Offers page
+document.getElementById('offersBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllPages();
+    document.getElementById('offersPage').classList.add('active');
+    document.getElementById('offersPage').style.display = 'block';
+    loadOffers();
+});
+
+function loadOffers() {
+    const offers = [
+        { id: 1, name: '20% Off Formal Wear', discount: '20%', image: 'https://via.placeholder.com/200?text=Offer+1' },
+        { id: 2, name: '15% Off Casual Collection', discount: '15%', image: 'https://via.placeholder.com/200?text=Offer+2' },
+        { id: 3, name: 'Buy 2 Get 1 Free', discount: 'Special', image: 'https://via.placeholder.com/200?text=Offer+3' }
+    ];
+    
+    const grid = document.getElementById('offersGrid');
+    const empty = document.getElementById('emptyOffers');
+    
+    if (offers.length === 0) {
+        grid.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    
+    grid.innerHTML = offers.map(offer => `
+        <div class="grid-item">
+            <img src="${offer.image}" alt="${offer.name}" class="grid-item-image">
+            <div class="grid-item-info">
+                <div class="grid-item-name">${offer.name}</div>
+                <div class="grid-item-price" style="color: #d32f2f; font-size: 18px;">${offer.discount}</div>
+                <button class="remove-btn" style="background: #e3f2fd; color: #1976d2;">Claim Now</button>
+            </div>
+        </div>
+    `).join('');
+    empty.style.display = 'none';
+}
+
+// Back buttons for account pages
+document.getElementById('backFromSettingsBtn').addEventListener('click', showHomePage);
+document.getElementById('backFromWishlistBtn').addEventListener('click', showHomePage);
+document.getElementById('backFromFavoritesBtn').addEventListener('click', showHomePage);
+document.getElementById('backFromRecentBtn').addEventListener('click', showHomePage);
+document.getElementById('backFromOrdersBtn').addEventListener('click', showHomePage);
+document.getElementById('backFromOffersBtn').addEventListener('click', showHomePage);
+
+function hideAllPages() {
+    document.getElementById('homePage').classList.remove('active');
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('settingsPage').classList.remove('active');
+    document.getElementById('settingsPage').style.display = 'none';
+    document.getElementById('wishlistPage').classList.remove('active');
+    document.getElementById('wishlistPage').style.display = 'none';
+    document.getElementById('favoritesPage').classList.remove('active');
+    document.getElementById('favoritesPage').style.display = 'none';
+    document.getElementById('recentSearchPage').classList.remove('active');
+    document.getElementById('recentSearchPage').style.display = 'none';
+    document.getElementById('ordersPage').classList.remove('active');
+    document.getElementById('ordersPage').style.display = 'none';
+    document.getElementById('offersPage').classList.remove('active');
+    document.getElementById('offersPage').style.display = 'none';
+    document.getElementById('detailPage').classList.remove('active');
+    document.getElementById('detailPage').style.display = 'none';
+}
+
+function showHomePage() {
+    hideAllPages();
+    document.getElementById('homePage').classList.add('active');
+    document.getElementById('homePage').style.display = 'block';
+}
+
+// Set logout button for all account pages
+document.querySelectorAll('.logout-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        if (e) e.preventDefault();
+        logout();
+    });
+});
 
 // Back button functionality
 document.getElementById('backBtn').addEventListener('click', function () {

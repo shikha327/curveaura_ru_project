@@ -4,6 +4,7 @@ const cors = require('cors');
 const sequelize = require('./config/database');
 const authRoutes = require('./routes/auth');
 const outfitRoutes = require('./routes/outfits');
+const accountRoutes = require('./routes/account');
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(cors());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/outfits', outfitRoutes);
+app.use('/api/account', accountRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
