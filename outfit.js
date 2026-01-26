@@ -448,195 +448,9 @@ function removeFromWishlist(id) {
     loadWishlist();
 }
 
-// Favorites page
-document.getElementById('favoritesBtn').addEventListener('click', function(e) {
-    e.preventDefault();
-    hideAllPages();
-    document.getElementById('favoritesPage').classList.add('active');
-    document.getElementById('favoritesPage').style.display = 'block';
-    loadFavorites();
-});
-
-function loadFavorites() {
-    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-    const grid = document.getElementById('favoritesGrid');
-    const empty = document.getElementById('emptyFavorites');
-    
-    if (favorites.length === 0) {
-        grid.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-    }
-    
-    grid.innerHTML = favorites.map(item => `
-        <div class="grid-item">
-            <img src="${item.image}" alt="${item.name}" class="grid-item-image">
-            <div class="grid-item-info">
-                <div class="grid-item-name">${item.name}</div>
-                <div class="grid-item-price">${item.price || 'View Details'}</div>
-                <button class="remove-btn" onclick="removeFromFavorites('${item.id}')">Remove</button>
-            </div>
-        </div>
-    `).join('');
-    empty.style.display = 'none';
-}
-
-function addToFavorites(outfit) {
-    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-    if (!favorites.some(item => item.id === outfit.id)) {
-        favorites.push(outfit);
-        localStorage.setItem('favorites', JSON.stringify(favorites));
-        alert('Added to favorites!');
-    }
-}
-
-function removeFromFavorites(id) {
-    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-    favorites = favorites.filter(item => item.id !== id);
-    localStorage.setItem('favorites', JSON.stringify(favorites));
-    loadFavorites();
-}
-
-// Recent Searches page
-document.getElementById('recentSearchBtn').addEventListener('click', function(e) {
-    e.preventDefault();
-    hideAllPages();
-    document.getElementById('recentSearchPage').classList.add('active');
-    document.getElementById('recentSearchPage').style.display = 'block';
-    loadRecentSearches();
-});
-
-function loadRecentSearches() {
-    const searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
-    const list = document.getElementById('recentList');
-    const empty = document.getElementById('emptyRecent');
-    
-    if (searches.length === 0) {
-        list.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-    }
-    
-    list.innerHTML = searches.slice(0, 10).map((search, index) => `
-        <div class="recent-item">
-            <div>
-                <div class="recent-item-text">${search.query}</div>
-                <div class="recent-item-date">${new Date(search.date).toLocaleDateString()}</div>
-            </div>
-            <button class="remove-btn" onclick="removeRecentSearch(${index})" style="width: 80px; margin: 0;">Delete</button>
-        </div>
-    `).join('');
-    empty.style.display = 'none';
-}
-
-function addRecentSearch(query) {
-    const searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
-    searches.unshift({ query, date: new Date().toISOString() });
-    localStorage.setItem('recentSearches', JSON.stringify(searches));
-}
-
-function removeRecentSearch(index) {
-    let searches = JSON.parse(localStorage.getItem('recentSearches')) || [];
-    searches.splice(index, 1);
-    localStorage.setItem('recentSearches', JSON.stringify(searches));
-    loadRecentSearches();
-}
-
-// Orders page
-document.getElementById('myOrdersBtn').addEventListener('click', function(e) {
-    e.preventDefault();
-    hideAllPages();
-    document.getElementById('ordersPage').classList.add('active');
-    document.getElementById('ordersPage').style.display = 'block';
-    loadOrders();
-});
-
-function loadOrders() {
-    const orders = JSON.parse(localStorage.getItem('orders')) || [];
-    const list = document.getElementById('ordersList');
-    const empty = document.getElementById('emptyOrders');
-    
-    if (orders.length === 0) {
-        list.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-    }
-    
-    list.innerHTML = orders.map(order => `
-        <div class="order-item">
-            <div class="order-header">
-                <div>
-                    <div class="order-id">Order #${order.id}</div>
-                    <div class="order-date">${new Date(order.date).toLocaleDateString()}</div>
-                </div>
-                <div class="order-status">${order.status}</div>
-            </div>
-            <div>${order.itemName}</div>
-            <div style="margin-top: 10px; font-weight: 600; color: #667eea;">₹${order.price}</div>
-        </div>
-    `).join('');
-    empty.style.display = 'none';
-}
-
-function createOrder(outfit) {
-    const orders = JSON.parse(localStorage.getItem('orders')) || [];
-    const order = {
-        id: orders.length + 1,
-        itemName: outfit.name,
-        price: outfit.price || '999',
-        status: 'confirmed',
-        date: new Date().toISOString()
-    };
-    orders.push(order);
-    localStorage.setItem('orders', JSON.stringify(orders));
-    alert('Order placed successfully!');
-}
-
-// Offers page
-document.getElementById('offersBtn').addEventListener('click', function(e) {
-    e.preventDefault();
-    hideAllPages();
-    document.getElementById('offersPage').classList.add('active');
-    document.getElementById('offersPage').style.display = 'block';
-    loadOffers();
-});
-
-function loadOffers() {
-    const offers = [
-        { id: 1, name: '20% Off Formal Wear', discount: '20%', image: 'https://via.placeholder.com/200?text=Offer+1' },
-        { id: 2, name: '15% Off Casual Collection', discount: '15%', image: 'https://via.placeholder.com/200?text=Offer+2' },
-        { id: 3, name: 'Buy 2 Get 1 Free', discount: 'Special', image: 'https://via.placeholder.com/200?text=Offer+3' }
-    ];
-    
-    const grid = document.getElementById('offersGrid');
-    const empty = document.getElementById('emptyOffers');
-    
-    if (offers.length === 0) {
-        grid.style.display = 'none';
-        empty.style.display = 'block';
-        return;
-    }
-    
-    grid.innerHTML = offers.map(offer => `
-        <div class="grid-item">
-            <img src="${offer.image}" alt="${offer.name}" class="grid-item-image">
-            <div class="grid-item-info">
-                <div class="grid-item-name">${offer.name}</div>
-                <div class="grid-item-price" style="color: #d32f2f; font-size: 18px;">${offer.discount}</div>
-                <button class="remove-btn" style="background: #e3f2fd; color: #1976d2;">Claim Now</button>
-            </div>
-        </div>
-    `).join('');
-    empty.style.display = 'none';
-}
-
 // Back buttons for account pages
 document.getElementById('backFromSettingsBtn').addEventListener('click', showHomePage);
 document.getElementById('backFromWishlistBtn').addEventListener('click', showHomePage);
-document.getElementById('backFromFavoritesBtn').addEventListener('click', showHomePage);
-document.getElementById('backFromRecentBtn').addEventListener('click', showHomePage);
-document.getElementById('backFromOrdersBtn').addEventListener('click', showHomePage);
-document.getElementById('backFromOffersBtn').addEventListener('click', showHomePage);
 
 function hideAllPages() {
     document.getElementById('homePage').classList.remove('active');
@@ -645,14 +459,6 @@ function hideAllPages() {
     document.getElementById('settingsPage').style.display = 'none';
     document.getElementById('wishlistPage').classList.remove('active');
     document.getElementById('wishlistPage').style.display = 'none';
-    document.getElementById('favoritesPage').classList.remove('active');
-    document.getElementById('favoritesPage').style.display = 'none';
-    document.getElementById('recentSearchPage').classList.remove('active');
-    document.getElementById('recentSearchPage').style.display = 'none';
-    document.getElementById('ordersPage').classList.remove('active');
-    document.getElementById('ordersPage').style.display = 'none';
-    document.getElementById('offersPage').classList.remove('active');
-    document.getElementById('offersPage').style.display = 'none';
     document.getElementById('detailPage').classList.remove('active');
     document.getElementById('detailPage').style.display = 'none';
 }
@@ -719,8 +525,8 @@ function renderOutfits(outfitsToRender) {
     noResults.style.display = 'none';
 
     grid.innerHTML = outfitsToRender.map(outfit => `
-                <div class="outfit-card" onclick="showDetail(${outfit.id})">
-                    <div class="outfit-image">
+                <div class="outfit-card">
+                    <div class="outfit-image" onclick="showDetail(${outfit.id})">
                         <img src="${outfit.image}" alt="${outfit.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                         <div class="emoji-fallback" style="display:none;">✨</div>
                     </div>
@@ -730,6 +536,7 @@ function renderOutfits(outfitsToRender) {
                             <span class="tag">${outfit.occasion}</span>
                             <span class="tag">${outfit.season}</span>
                         </div>
+                        <button class="wishlist-btn" onclick="addToWishlist({id: ${outfit.id}, name: '${outfit.name}', image: '${outfit.image}', price: '₹999'})">❤️ Add to Wishlist</button>
                     </div>
                 </div>
             `).join('');
