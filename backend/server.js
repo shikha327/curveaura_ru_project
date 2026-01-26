@@ -23,7 +23,7 @@ app.get('/health', (req, res) => {
 });
 
 // Sync database and start server
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
 sequelize.sync({ alter: false })
     .then(() => {
