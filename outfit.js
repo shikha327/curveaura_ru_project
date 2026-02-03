@@ -573,14 +573,29 @@ function renderOutfits(outfitsToRender) {
 function showDetail(outfitId) {
     const outfit = outfits.find(o => o.id === outfitId);
     if (!outfit) return;
-
     // Get the list of 6 products for this specific outfit
     const products = getProductData(outfit);
 
     const detailCard = document.getElementById('detailCard');
+
+    // If user is not logged in, show suggested shopping links (no forced login)
+    const currentUser = localStorage.getItem('currentUser');
+
+    // Ensure every product has a usable link: if missing, fall back to a Google search for the product/outfit
+    const enrichedProducts = products.map(prod => {
+        const hasLink = prod && prod.link && prod.link !== '#' && prod.link.trim() !== '';
+        const searchQuery = encodeURIComponent((outfit.name || '') + ' ' + (prod.name || 'outfit'));
+        return Object.assign({}, prod, {
+            link: hasLink ? prod.link : `https://www.google.com/search?q=${searchQuery}`,
+            image: prod.image || 'https://placehold.co/200x200?text=No+Image',
+            name: prod.name || outfit.name || 'Shop Item',
+            price: prod.price || ''
+        });
+    });
+
     // Build the blocks HTML with IMAGES
-    const blocksHTML = products.map(prod => `
-                <a href="${prod.link}" target="_blank" class="product-block">
+    const blocksHTML = enrichedProducts.map(prod => `
+                <a href="${prod.link}" target="_blank" rel="noopener noreferrer" class="product-block">
                     <img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://placehold.co/200x200?text=No+Image'">
                     <h3>${prod.name}</h3>
                     <div class="price">${prod.price}</div>
@@ -588,12 +603,16 @@ function showDetail(outfitId) {
                 </a>
             `).join('');
 
+    // If guest, show a small hint instead of forcing login
+    const guestBanner = !currentUser ? `<div class="guest-banner">You're browsing as a guest — here are similar items you can shop online. Sign in to save favorites.</div>` : '';
+
     // Inject HTML: Header + Grid
     detailCard.innerHTML = `
                 <div class="detail-header">
                     <img src="${outfit.image}" alt="${outfit.name}">
                     <h1>${outfit.name}</h1>
                     <p>Complete the look with these items</p>
+                    ${guestBanner}
                 </div>
 
                 <div class="product-grid-container">

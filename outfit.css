@@ -53,6 +53,16 @@
             padding-bottom: 20px;
         }
 
+        .guest-banner {
+            margin-top: 12px;
+            background: #fff7e6;
+            color: #7a4a00;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 14px;
+        }
+
         /* Main Outfit Image in Header */
         .detail-header img {
             width: 150px;
