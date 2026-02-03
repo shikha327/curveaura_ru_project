@@ -519,18 +519,38 @@ const filters = {
     gender: document.getElementById('genderFilter')
 };
 
+// Search input for filtering outfits by name/type/color/etc.
+const searchInput = document.getElementById('searchInput');
+if (searchInput) searchInput.addEventListener('input', applyFilters);
+
 Object.values(filters).forEach(filter => {
     filter.addEventListener('change', applyFilters);
 });
 
 function applyFilters() {
+    const searchTerm = (searchInput && searchInput.value) ? searchInput.value.trim().toLowerCase() : '';
+
     const filtered = outfits.filter(outfit => {
         const occasionMatch = filters.occasion.value === 'all' || outfit.occasion === filters.occasion.value;
         const seasonMatch = filters.season.value === 'all' || outfit.season === filters.season.value || outfit.season === 'all';
         const typeMatch = filters.type.value === 'all' || outfit.type === filters.type.value;
         const colorMatch = filters.color.value === 'all' || outfit.color === filters.color.value;
         const genderMatch = filters.gender.value === 'all' || outfit.gender === filters.gender.value || outfit.gender === 'unisex';
-        return occasionMatch && seasonMatch && typeMatch && colorMatch && genderMatch;
+
+        // Search matching: check outfit name, type, occasion, color, gender, and product names
+        let searchMatch = true;
+        if (searchTerm) {
+            const nameMatch = outfit.name && outfit.name.toLowerCase().includes(searchTerm);
+            const typeMatchSearch = outfit.type && outfit.type.toLowerCase().includes(searchTerm);
+            const occasionMatchSearch = outfit.occasion && outfit.occasion.toLowerCase().includes(searchTerm);
+            const colorMatchSearch = outfit.color && outfit.color.toLowerCase().includes(searchTerm);
+            const genderMatchSearch = outfit.gender && outfit.gender.toLowerCase().includes(searchTerm);
+            const products = getProductData(outfit) || [];
+            const productMatch = products.some(p => p.name && p.name.toLowerCase().includes(searchTerm));
+            searchMatch = nameMatch || typeMatchSearch || occasionMatchSearch || colorMatchSearch || genderMatchSearch || productMatch;
+        }
+
+        return occasionMatch && seasonMatch && typeMatch && colorMatch && genderMatch && searchMatch;
     });
 
     renderOutfits(filtered);
@@ -624,4 +644,31 @@ function showDetail(outfitId) {
     document.getElementById('homePage').style.display = 'none';
     document.getElementById('detailPage').classList.add('active');
     document.getElementById('detailPage').style.display = 'block';
+}
+
+// Initialize app on page load: show home with all outfits if user already logged in,
+// otherwise keep login page visible. This ensures homepage recommends all outfits initially.
+function initApp() {
+    const currentUser = localStorage.getItem('currentUser');
+    if (currentUser) {
+        // show home page and render all outfits
+        initializeUserProfile();
+        hideAllPages();
+        document.getElementById('homePage').classList.add('active');
+        document.getElementById('homePage').style.display = 'block';
+        // clear any search input so all outfits show by default
+        if (searchInput) searchInput.value = '';
+        renderOutfits(outfits);
+    } else {
+        // ensure login page is visible
+        hideAllPages();
+        document.getElementById('loginPage').style.display = 'flex';
+    }
+}
+
+// Run the initializer after DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
 }
