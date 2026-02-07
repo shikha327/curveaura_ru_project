@@ -450,7 +450,7 @@ function loadWishlist() {
             <div class="grid-item-info">
                 <div class="grid-item-name">${item.name}</div>
                 <div class="grid-item-price">${item.price || 'View Details'}</div>
-                <button class="remove-btn" onclick="removeFromWishlist('${item.id}')">Remove</button>
+                <button class="remove-btn" onclick="removeFromWishlist(${item.id})">Remove</button>
             </div>
         </div>
     `).join('');
